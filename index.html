@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Azulejo</title>
+<style>
+  :root { --ink: #0c2699; --paper: #e9eef3; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper); }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  .bar {
+    position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+    display: flex; align-items: stretch; max-width: calc(100vw - 24px);
+    background: var(--paper); color: var(--ink); border: 2px solid var(--ink);
+    font: 500 13px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  .bar[hidden] { display: none; }
+  .bar > * { border: 0; border-right: 2px solid var(--ink); }
+  .bar > :last-child { border-right: 0; }
+  .bar button { padding: 0 14px; min-height: 44px; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .bar button:hover { background: #cfdaf0; }
+  .bar button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  .bar label { display: flex; align-items: center; gap: 10px; padding: 0 14px; }
+  input[type="range"] { appearance: none; width: 96px; height: 24px; margin: 0; background: none; cursor: pointer; }
+  input[type="range"]::-webkit-slider-runnable-track { height: 2px; background: var(--ink); }
+  input[type="range"]::-moz-range-track { height: 2px; background: var(--ink); }
+  input[type="range"]::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; margin-top: -6px; background: var(--ink); }
+  input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 0; background: var(--ink); }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .error { position: fixed; inset: 0; display: grid; place-content: center; padding: 24px; color: var(--ink); font: 16px/1.5 system-ui; }
+  @media (max-width: 620px) {
+    .bar { flex-wrap: wrap; width: calc(100vw - 24px); }
+    .bar > * { flex: 1 1 50%; min-height: 44px; border-right: 0; }
+    .bar label { justify-content: space-between; border-top: 2px solid var(--ink); }
+    .bar #hide { display: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="field" role="img" aria-label="Ever-changing blue and white tile pattern"></canvas>
+
+<div class="bar" id="bar">
+  <button data-set="azulejo" aria-pressed="true">Azulejo</button>
+  <button data-set="piksel" aria-pressed="false">Pixel</button>
+  <label>Tile <input id="tile" type="range" min="20" max="96" step="4" value="48"></label>
+  <label>Speed <input id="speed" type="range" min="0" max="4" step="0.1" value="1"></label>
+  <button id="hide">Hide (H)</button>
+</div>
+
+<script src="tilefield.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const bar = $("bar");
+  try {
+    const field = (window.field = new TileField($("field")));
+    const sets = [...bar.querySelectorAll("[data-set]")];
+    sets.forEach((b) => b.addEventListener("click", () => {
+      sets.forEach((o) => o.setAttribute("aria-pressed", o === b));
+      field.set({ set: b.dataset.set });
+    }));
+    $("tile").addEventListener("input", (e) => field.set({ tile: +e.target.value }));
+    $("speed").addEventListener("input", (e) => field.set({ speed: +e.target.value }));
+    $("hide").addEventListener("click", () => { bar.hidden = true; });
+    addEventListener("keydown", (e) => {
+      if (e.key.toLowerCase() === "h" && !e.metaKey && !e.ctrlKey) bar.hidden = !bar.hidden;
+    });
+  } catch (err) {
+    bar.hidden = true;
+    document.body.insertAdjacentHTML("beforeend", '<p class="error"></p>');
+    document.querySelector(".error").textContent = err.message;
+  }
+</script>
+</body>
+</html>

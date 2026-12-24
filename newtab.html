@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>&#x200E;</title>
+<link rel="icon" id="icon" href="icons/128.png">
+<style>
+  :root { --ink: #0b2699; --paper: #e9eef3; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper); }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  .dock {
+    position: fixed; left: 24px; bottom: 24px; display: flex; flex-wrap: wrap-reverse; gap: 8px;
+    max-width: calc(100vw - 48px); pointer-events: none;
+    color: var(--ink); font: 500 13px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  .dock > * { pointer-events: auto; background: var(--paper); border: 2px solid var(--ink); }
+  button { color: inherit; font: inherit; cursor: pointer; }
+  #clock { height: 48px; padding: 0 14px; font-size: 20px; font-variant-numeric: tabular-nums; }
+  #clock:hover, .bar button:hover { background: color-mix(in srgb, var(--ink) 16%, var(--paper)); }
+  .bar { display: flex; height: 48px; }
+  .bar[hidden] { display: none; }
+  .bar > * { border: 0; border-right: 2px solid var(--ink); padding: 0 14px; }
+  .bar > :last-child { border-right: 0; }
+  .bar button { background: none; }
+  .bar button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  .bar label { display: flex; align-items: center; gap: 10px; }
+  input[type="range"] { appearance: none; width: 96px; height: 24px; margin: 0; background: none; cursor: pointer; }
+  input::-webkit-slider-runnable-track { height: 2px; background: var(--ink); }
+  input::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; margin-top: -6px; background: var(--ink); }
+  .bar .colors { display: flex; align-items: center; gap: 8px; }
+  .bar .colors button, #custom {
+    appearance: none; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 0; cursor: pointer;
+  }
+  .bar .colors button { background: var(--c); }
+  .bar .colors button[aria-pressed="true"], #custom.on { outline: 2px solid var(--ink); outline-offset: 2px; }
+  #custom { background: conic-gradient(#d33, #dc3, #3a4, #3bc, #34d, #c3b, #d33); }
+  #custom::-webkit-color-swatch-wrapper { padding: 0; }
+  #custom::-webkit-color-swatch { visibility: hidden; border: 0; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+</style>
+</head>
+<body>
+<canvas id="field" role="img" aria-label="Ever-changing tile pattern"></canvas>
+<div class="dock">
+  <button id="clock" aria-expanded="false" aria-controls="bar" title="Settings (H)"></button>
+  <div class="bar" id="bar" hidden>
+    <button data-set="azulejo">Azulejo</button>
+    <button data-set="piksel">Pixel</button>
+    <label>Tile <input id="tile" type="range" min="20" max="96" step="4"></label>
+    <label>Speed <input id="speed" type="range" min="0" max="4" step="0.1"></label>
+    <div class="colors" role="group" aria-label="Color">
+      <button data-ink="#0b2699" aria-label="Blue" title="Blue"></button>
+      <button data-ink="#0c5a3e" aria-label="Green" title="Green"></button>
+      <button data-ink="#a01f1f" aria-label="Red" title="Red"></button>
+      <button data-ink="#b5521b" aria-label="Terracotta" title="Terracotta"></button>
+      <button data-ink="#1a1b20" aria-label="Black" title="Black"></button>
+      <input id="custom" type="color" aria-label="Custom color" title="Custom color">
+    </div>
+  </div>
+</div>
+<script src="tilefield.js"></script>
+<script src="newtab.js"></script>
+</body>
+</html>
